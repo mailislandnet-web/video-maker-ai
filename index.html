@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ভিডিও মেকার AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Archivo:wght@600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <style>
+      :root{
+        --bg:#f6f5f2; --surface:#ffffff; --surface2:#efece6;
+        --ink:#1d1a16; --muted:#615b52; --faint:#8a8478;
+        --line:#e3ded3; --line2:#d4cec0;
+        --accent:#d93a22; --accent-dark:#b92c16; --accent-soft:#fdeee9;
+        --teal:#0e7a6d; --teal-soft:#e4f3f0;
+        --amber:#b97a0f; --amber-soft:#fdf3dd;
+        --radius:14px; --radius-s:10px;
+        --shadow:0 1px 2px rgba(29,26,22,.05),0 8px 24px rgba(29,26,22,.06);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#121110; --surface:#1c1a18; --surface2:#262320;
+          --ink:#f3f0ea; --muted:#b0a99d; --faint:#847d71;
+          --line:#33302a; --line2:#423e36;
+          --accent:#ff5a3c; --accent-dark:#ff7a5f; --accent-soft:#3a1d16;
+          --teal:#3cb8a7; --teal-soft:#14302b;
+          --amber:#e0a83e; --amber-soft:#33270e;
+          --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:16.5px; line-height:1.65; -webkit-font-smoothing:antialiased;
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea{ min-height:2.75rem; }
+      button{ font-family:inherit; cursor:pointer; }
+      input,select,textarea{ font-family:inherit; font-size:1rem; color:var(--ink); }
+      .wrap{ max-width:1120px; margin:0 auto; padding:0 16px 64px; }
+      .lucide{ width:19px; height:19px; stroke-width:2; flex:none; }
+
+      /* ---------- Intro ---------- */
+      .intro{ padding:30px 0 6px; }
+      .intro .kicker{
+        display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:.86rem;
+        color:var(--accent); letter-spacing:.02em;
+      }
+      .intro .kicker .dot{ width:9px; height:9px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
+      h1{
+        font-family:"Archivo","Hind Siliguri",sans-serif; font-weight:800;
+        font-size:clamp(1.7rem,4.6vw,2.5rem); line-height:1.2; margin:10px 0 8px; letter-spacing:-.01em;
+      }
+      .intro p{ margin:0; color:var(--muted); max-width:640px; font-size:1.02rem; }
+      .steps{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+      .step{
+        display:inline-flex; align-items:center; gap:8px; background:var(--surface);
+        border:1px solid var(--line); border-radius:999px; padding:6px 14px 6px 8px;
+        font-size:.9rem; font-weight:500; color:var(--muted);
+      }
+      .step b{
+        width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--bg);
+        display:inline-flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:700;
+      }
+
+      /* ---------- Layout ---------- */
+      .layout{ display:grid; grid-template-columns:400px 1fr; gap:22px; margin-top:22px; align-items:start; }
+      @media (max-width:900px){ .layout{ grid-template-columns:1fr; } }
+      .card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+      .form-card{ padding:20px; position:sticky; top:14px; }
+      @media (max-width:900px){ .form-card{ position:static; } }
+      .form-card h2, .panel h2{
+        font-size:1.08rem; font-weight:700; margin:0 0 4px; display:flex; align-items:center; gap:9px;
+      }
+      .form-card h2 .lucide, .panel h2 .lucide{ color:var(--accent); }
+      .hint{ color:var(--muted); font-size:.9rem; margin:0 0 14px; }
+      label.f{ display:block; font-weight:600; font-size:.93rem; margin:14px 0 6px; }
+      label.f:first-of-type{ margin-top:4px; }
+      textarea, input[type="text"], select{
+        width:100%; background:var(--bg); border:1.5px solid var(--line2); border-radius:var(--radius-s);
+        padding:10px 12px; outline:none; transition:border-color .15s;
+      }
+      textarea{ min-height:96px; resize:vertical; line-height:1.55; }
+      textarea:focus, input[type="text"]:focus, select:focus{ border-color:var(--accent); }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+      @media (max-width:420px){ .grid2{ grid-template-columns:1fr; } }
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:9px;
+        border-radius:var(--radius-s); border:1.5px solid transparent;
+        font-weight:600; font-size:.98rem; padding:10px 18px; min-height:3rem;
+        transition:transform .1s, background .15s, border-color .15s; text-decoration:none;
+      }
+      .btn:active{ transform:scale(.98); }
+      .btn-primary{ background:var(--accent); color:#fff; width:100%; margin-top:18px; font-size:1.05rem; }
+      .btn-primary:hover{ background:var(--accent-dark); }
+      .btn-ghost{ background:transparent; border-color:var(--line2); color:var(--ink); }
+      .btn-ghost:hover{ border-color:var(--ink); }
+      .btn-teal{ background:var(--teal); color:#fff; }
+      .btn-sm{ min-height:2.5rem; padding:6px 13px; font-size:.9rem; }
+      .form-actions{ display:flex; gap:9px; margin-top:10px; }
+      .form-actions .btn{ flex:1; }
+      .err{
+        display:none; margin-top:12px; background:var(--accent-soft); color:var(--accent-dark);
+        border:1px solid var(--accent); border-radius:var(--radius-s); padding:9px 13px; font-size:.93rem; font-weight:500;
+      }
+      .err.show{ display:block; }
+
+      /* ---------- Results ---------- */
+      .empty{
+        border:1.5px dashed var(--line2); border-radius:var(--radius); padding:44px 24px; text-align:center; color:var(--muted);
+      }
+      .empty .lucide{ width:38px; height:38px; color:var(--faint); margin-bottom:8px; }
+      .empty p{ margin:4px 0; }
+      #result{ display:none; }
+      #result.show{ display:block; }
+      .panel{ padding:20px; margin-bottom:18px; }
+      .panel-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      .panel-head .sub{ color:var(--muted); font-size:.9rem; margin:2px 0 0; }
+      .meta-row{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 2px; }
+      .meta-chip{
+        background:var(--surface2); border-radius:999px; padding:4px 13px; font-size:.86rem; font-weight:600; color:var(--muted);
+        display:inline-flex; align-items:center; gap:6px;
+      }
+      .meta-chip .lucide{ width:15px; height:15px; }
+      .title-opt{
+        display:flex; align-items:center; gap:11px; border:1px solid var(--line); border-radius:var(--radius-s);
+        padding:11px 13px; margin-top:9px; background:var(--bg);
+      }
+      .title-opt .n{
+        width:27px; height:27px; flex:none; border-radius:8px; background:var(--accent-soft); color:var(--accent);
+        display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.9rem;
+      }
+      .title-opt span{ flex:1; font-weight:600; }
+      .icon-btn{
+        width:40px; height:40px; flex:none; border-radius:9px; border:1px solid var(--line2); background:var(--surface);
+        display:inline-flex; align-items:center; justify-content:center; color:var(--muted); padding:0;
+      }
+      .icon-btn:hover{ color:var(--accent); border-color:var(--accent); }
+      .icon-btn .lucide{ width:17px; height:17px; }
+      .hook-box{
+        background:var(--amber-soft); border:1px solid var(--amber); border-radius:var(--radius-s);
+        padding:14px 16px; margin-top:12px;
+      }
+      .hook-box .lbl{ font-size:.82rem; font-weight:700; color:var(--amber); display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+      .hook-box .lbl .lucide{ width:15px; height:15px; }
+      .hook-box p{ margin:0; font-size:1.12rem; font-weight:600; line-height:1.5; }
+
+      /* Scenes */
+      .scene{ border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-top:14px; background:var(--surface); }
+      .scene-thumb{
+        position:relative; aspect-ratio:16/7; display:flex; align-items:flex-end; padding:14px 16px; color:#fff; overflow:hidden;
+      }
+      .scene-thumb.vertical{ aspect-ratio:16/9; }
+      .scene-thumb .big-n{
+        position:absolute; top:6px; right:14px; font-family:"Archivo",sans-serif; font-weight:800;
+        font-size:4.2rem; line-height:1; opacity:.22;
+      }
+      .scene-thumb .play{
+        position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+        width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.22); border:1.5px solid rgba(255,255,255,.65);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .scene-thumb .play .lucide{ width:20px; height:20px; color:#fff; margin-left:2px; }
+      .scene-thumb .ontext{ font-weight:700; font-size:1.06rem; line-height:1.4; text-shadow:0 1px 8px rgba(0,0,0,.35); max-width:88%; position:relative; }
+      .scene-thumb .time{
+        position:absolute; top:12px; left:14px; background:rgba(0,0,0,.45); border-radius:999px;
+        padding:2px 11px; font-size:.8rem; font-weight:600;
+      }
+      .scene-body{ padding:13px 16px 15px; }
+      .scene-body .row{ display:flex; gap:9px; margin-top:7px; font-size:.95rem; }
+      .scene-body .row:first-child{ margin-top:0; }
+      .scene-body .k{ flex:none; width:86px; font-weight:700; color:var(--faint); font-size:.83rem; padding-top:2px; }
+      .scene-body .v{ flex:1; }
+      .scene-body .v.voice{ font-weight:500; }
+      .scene-foot{ display:flex; gap:9px; padding:0 16px 15px; flex-wrap:wrap; }
+
+      .script-box{
+        background:var(--bg); border:1px solid var(--line); border-radius:var(--radius-s);
+        padding:15px 17px; margin-top:12px; white-space:pre-wrap; font-size:1rem; line-height:1.75;
+      }
+      .btn-row{ display:flex; flex-wrap:wrap; gap:9px; margin-top:13px; }
+      .thumb-idea{ display:flex; gap:11px; margin-top:10px; align-items:flex-start; }
+      .thumb-idea .swatch{ width:44px; height:34px; flex:none; border-radius:7px; margin-top:3px; }
+      .thumb-idea p{ margin:0; }
+      .thumb-idea p b{ display:block; }
+      .thumb-idea p span{ color:var(--muted); font-size:.92rem; }
+      .tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
+      .tag{ background:var(--teal-soft); color:var(--teal); font-weight:600; font-size:.9rem; border-radius:999px; padding:5px 13px; }
+      .check-list{ list-style:none; margin:12px 0 0; padding:0; }
+      .check-list li{ display:flex; gap:11px; padding:8px 0; border-bottom:1px solid var(--line); font-size:.97rem; }
+      .check-list li:last-child{ border-bottom:none; }
+      .check-list .box{
+        width:23px; height:23px; flex:none; border:2px solid var(--line2); border-radius:6px; margin-top:2px;
+        display:flex; align-items:center; justify-content:center; color:var(--teal);
+      }
+      .check-list .box .lucide{ width:14px; height:14px; }
+
+      /* Projects + code */
+      .proj-item{
+        display:flex; align-items:center; gap:11px; width:100%; text-align:left; background:var(--bg);
+        border:1px solid var(--line); border-radius:var(--radius-s); padding:11px 14px; margin-top:9px; color:var(--ink);
+      }
+      .proj-item:hover{ border-color:var(--accent); }
+      .proj-item .lucide{ color:var(--accent); }
+      .proj-item b{ flex:1; font-size:.96rem; }
+      .proj-item small{ color:var(--faint); font-weight:500; }
+      .code-box{
+        display:none; margin-top:13px; background:#17150f; color:#e8e2d2; border-radius:var(--radius-s);
+        padding:15px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.74rem; line-height:1.55;
+        max-height:380px; overflow:auto; white-space:pre; word-break:break-all;
+      }
+      @media (prefers-color-scheme: dark){ .code-box{ background:#0b0a09; } }
+      .code-box.show{ display:block; }
+      .next-note{
+        background:var(--teal-soft); border-radius:var(--radius-s); padding:13px 16px; margin-top:13px; font-size:.95rem;
+      }
+      .next-note b{ color:var(--teal); }
+      footer{ margin-top:30px; color:var(--faint); font-size:.88rem; text-align:center; }
+      .toast{
+        position:fixed; left:50%; bottom:22px; transform:translate(-50%,80px); background:var(--ink); color:var(--bg);
+        padding:11px 20px; border-radius:999px; font-weight:600; font-size:.94rem; z-index:50;
+        transition:transform .25s ease; box-shadow:0 10px 30px rgba(0,0,0,.25); display:flex; align-items:center; gap:8px;
+        max-width:calc(100vw - 32px); text-align:center;
+      }
+      .toast.show{ transform:translate(-50%,0); }
+      .toast .lucide{ width:17px; height:17px; }
+      .preset-row{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
+      .preset-chip{
+        border:1.5px solid var(--line2); background:var(--bg); color:var(--ink); border-radius:999px;
+        padding:7px 13px; font-size:.88rem; font-weight:600; min-height:2.4rem; cursor:pointer;
+      }
+      .preset-chip:hover{ border-color:var(--accent); color:var(--accent); }
+      .preset-chip.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      .video-studio{ background:#171512; color:#f5f1e8; border-color:#2c2924; }
+      .video-studio h2{ color:#fff; } .video-studio h2 .lucide{ color:#ff6a4d; }
+      .video-studio .hint{ color:#b9b2a4; }
+      .video-preview-wrap{ background:#000; border-radius:12px; overflow:hidden; margin-top:12px; }
+      .video-preview-wrap canvas, .video-preview-wrap video{ width:100%; height:auto; display:block; max-height:520px; object-fit:contain; background:#000; }
+      .video-preview-wrap.vertical canvas, .video-preview-wrap.vertical video{ max-height:560px; }
+      .progress-track{ height:10px; background:#2e2b26; border-radius:999px; overflow:hidden; margin-top:14px; display:none; }
+      .progress-track.show{ display:block; }
+      .progress-fill{ height:100%; width:0%; background:var(--accent); transition:width .2s linear; }
+      .video-status{ font-size:.92rem; color:#cfc8b8; margin-top:8px; min-height:1.4em; }
+      .video-studio select{ background:#24211d; color:#fff; border-color:#454038; }
+      .video-studio label.f{ color:#e8e2d2; }
+      .generating{ display:none; text-align:center; padding:38px 20px; color:var(--muted); }
+      .generating.show{ display:block; }
+      .spin{
+        width:38px; height:38px; margin:0 auto 12px; border-radius:50%;
+        border:4px solid var(--line); border-top-color:var(--accent); animation:sp 0.8s linear infinite;
+      }
+      @keyframes sp{ to{ transform:rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce){
+        html{ scroll-behavior:auto; } .spin{ animation:none; } .btn:active{ transform:none; } .toast{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="intro">
+        <span class="kicker"><span class="dot"></span> ভিডিও মেকার AI — যা লিখবে, তাই ভিডিও হবে</span>
+        <h1>যা লিখবে, অ্যাপ সেটাই ভিডিও বানিয়ে দেবে</h1>
+        <p>মজার, সচেতনতামূলক, গল্প, প্রোমো, টিউটোরিয়াল — যেমন ভিডিও চাও, বিষয়টা নিজের ভাষায় লিখে দাও। অ্যাপ প্রথমে পুরো প্ল্যান বানাবে, তারপর এই পেজ থেকেই অ্যানিমেটেড ভিডিও ফাইল তৈরি করে দেবে — ডাউনলোড করে সরাসরি Facebook Reels, TikTok বা YouTube-এ ছাড়তে পারবে।</p>
+        <div class="steps">
+          <span class="step"><b>১</b> যেমন ভিডিও চাও লিখো</span>
+          <span class="step"><b>২</b> প্ল্যান তৈরি করো</span>
+          <span class="step"><b>৩</b> “ভিডিও বানাও” চাপো</span>
+          <span class="step"><b>৪</b> ভিডিও ডাউনলোড করে ছাড়ো</span>
+        </div>
+      </header>
+
+      <div class="layout">
+        <!-- ============ FORM ============ -->
+        <section class="card form-card" aria-label="ভিডিওর বিবরণ">
+          <h2><i data-lucide="clapperboard"></i> কেমন ভিডিও চাও?</h2>
+          <p class="hint">নিচের তৈরি আইডিয়াগুলোর একটা চাপলেই বিষয় বসে যাবে — অথবা নিজের মতো করে লিখো। যত পরিষ্কার করে লিখবে, ভিডিও তত তোমার মনের মতো হবে।</p>
+
+          <div class="preset-row" id="presetRow" aria-label="তৈরি ভিডিও আইডিয়া">
+            <button type="button" class="preset-chip" data-preset="funny-snake">😂 মজার সাপ ভিডিও</button>
+            <button type="button" class="preset-chip" data-preset="snake-aware">🐍 সাপ সচেতনতা</button>
+            <button type="button" class="preset-chip" data-preset="funny-village">🤣 গ্রামের মজার গল্প</button>
+            <button type="button" class="preset-chip" data-preset="fiverr">💼 Fiverr সার্ভিস প্রোমো</button>
+            <button type="button" class="preset-chip" data-preset="excel">📊 Excel টিউটোরিয়াল</button>
+            <button type="button" class="preset-chip" data-preset="motivation">🔥 মোটিভেশনাল</button>
+            <button type="button" class="preset-chip" data-preset="kids">🧒 বাচ্চাদের ছড়া-গল্প</button>
+          </div>
+
+          <label class="f" for="topic">তুমি যেমন ভিডিও চাও, এখানে লিখো *</label>
+          <textarea id="topic" placeholder="যেমন: সাপ নিয়ে মজার ভিডিও — সাপের মনের কথা, মানুষ সাপকে ভয় পায় আবার সাপও মানুষকে ভয় পায়… অথবা নিজের যেকোনো আইডিয়া এখানে লিখো"></textarea>
+
+          <div class="grid2">
+            <div>
+              <label class="f" for="vtype">ভিডিওর ধরন</label>
+              <select id="vtype">
+                <option value="funny">মজার / কমেডি ভিডিও</option>
+                <option value="awareness">সচেতনতামূলক ভিডিও</option>
+                <option value="promo">সার্ভিস প্রোমো (Fiverr গিগ)</option>
+                <option value="product">প্রোডাক্ট প্রোমো</option>
+                <option value="tutorial">টিউটোরিয়াল / হাউ-টু</option>
+                <option value="story">গল্প / রিলস</option>
+                <option value="business">ব্যবসার পরিচিতি</option>
+                <option value="edu">শিক্ষামূলক</option>
+                <option value="motivation">মোটিভেশনাল</option>
+                <option value="kids">বাচ্চাদের ভিডিও</option>
+              </select>
+            </div>
+            <div>
+              <label class="f" for="platform">প্ল্যাটফর্ম</label>
+              <select id="platform">
+                <option value="youtube">YouTube</option>
+                <option value="fiverr">Fiverr গিগ গ্যালারি</option>
+                <option value="facebook">Facebook</option>
+                <option value="reels">TikTok / Reels (খাড়া)</option>
+              </select>
+            </div>
+            <div>
+              <label class="f" for="length">দৈর্ঘ্য</label>
+              <select id="length">
+                <option value="15">১৫ সেকেন্ড</option>
+                <option value="30" selected>৩০ সেকেন্ড</option>
+                <option value="60">৬০ সেকেন্ড</option>
+                <option value="90">৯০ সেকেন্ড</option>
+              </select>
+            </div>
+            <div>
+              <label class="f" for="language">ভাষা</label>
+              <select id="language">
+                <option value="bn">বাংলা</option>
+                <option value="en">English</option>
+                <option value="mix">বাংলা + English মিক্স</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="f" for="tone">টোন</label>
+          <select id="tone">
+            <option value="professional">প্রফেশনাল</option>
+            <option value="friendly">বন্ধুসুলভ</option>
+            <option value="fun">মজার</option>
+            <option value="serious">গম্ভীর</option>
+          </select>
+
+          <label class="f" for="extra">বাড়তি নির্দেশ (যদি থাকে)</label>
+          <input type="text" id="extra" placeholder="যেমন: শেষে বলবে — অর্ডারের আগে মেসেজ করুন" />
+
+          <div class="err" id="formErr">আগে ভিডিওর বিষয়টা লিখতে হবে — এক লাইন লিখলেই হবে।</div>
+
+          <button class="btn btn-primary" id="generateBtn" type="button">
+            <i data-lucide="sparkles"></i> প্ল্যান বানাও — তারপর এক ক্লিকে ভিডিও
+          </button>
+          <div class="form-actions">
+            <button class="btn btn-ghost btn-sm" id="exampleBtn" type="button"><i data-lucide="wand-2"></i> উদাহরণ বসাও</button>
+            <button class="btn btn-ghost btn-sm" id="clearBtn" type="button"><i data-lucide="eraser"></i> সব মুছো</button>
+          </div>
+        </section>
+
+        <!-- ============ OUTPUT ============ -->
+        <div>
+          <div class="empty" id="emptyState">
+            <i data-lucide="film"></i>
+            <p><b>এখনো কোনো ভিডিও তৈরি হয়নি</b></p>
+            <p>পাশে যেমন ভিডিও চাও লিখে (বা তৈরি আইডিয়া বেছে) “প্ল্যান বানাও” চাপো — তারপর এইখানেই “ভিডিও তৈরি করো” বোতামে আসল ভিডিও ফাইল বানাতে পারবে।</p>
+          </div>
+
+          <div class="generating" id="generating">
+            <div class="spin"></div>
+            <p><b>AI প্ল্যান বানাচ্ছে…</b><br />শিরোনাম, স্টোরিবোর্ড আর স্ক্রিপ্ট সাজানো হচ্ছে</p>
+          </div>
+
+          <div id="result" aria-live="polite"></div>
+
+          <section class="card panel" id="projectsPanel" style="display:none">
+            <h2><i data-lucide="folder-open"></i> এই সেশনের প্রজেক্ট</h2>
+            <p class="hint" style="margin-bottom:2px">এই পেজ খোলা থাকা পর্যন্ত তৈরি প্ল্যানগুলো এখানে থাকে — যেকোনোটায় চাপ দিলে আবার দেখা যাবে।</p>
+            <div id="projectList"></div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel-head">
+              <div>
+                <h2><i data-lucide="code-2"></i> এই অ্যাপের সম্পূর্ণ কোড</h2>
+                <p class="sub">এই অ্যাপটা একটাই HTML ফাইলে তৈরি — HTML, CSS আর JavaScript সব একসাথে। ফাইলটা ডাউনলোড করে রাখলে যেকোনো ব্রাউজারে খুললেই চলবে, ইন্টারনেট ছাড়াও প্ল্যান বানানো যাবে।</p>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-teal" id="dlCodeBtn" type="button"><i data-lucide="download"></i> .html ফাইল ডাউনলোড করো</button>
+              <button class="btn btn-ghost" id="copyCodeBtn" type="button"><i data-lucide="copy"></i> পুরো কোড কপি করো</button>
+              <button class="btn btn-ghost" id="viewCodeBtn" type="button"><i data-lucide="eye"></i> কোড দেখো</button>
+            </div>
+            <div class="code-box" id="codeBox"></div>
+            <div class="next-note">
+              <b>ভিডিও ফাইল নিয়ে কথা:</b> এখন এই অ্যাপ নিজেই ভিডিও ফাইল বানায় — প্ল্যান বানানোর পর “এখনই ভিডিও বানাও” অংশে “ভিডিও তৈরি করো” চাপলেই অ্যানিমেটেড ভিডিও (সাধারণত WebM, কিছু ব্রাউজারে MP4) ডাউনলোড করা যাবে। এই ভিডিওটা ছবি-লেখা-ক্যাপশনের অ্যানিমেটেড ভিডিও; আসল মানুষ নড়াচড়া করে এমন লাইভ-অ্যাকশন ভিডিও এই অ্যাপ বানাতে পারে না — তেমন ভিডিও চাইলে নিজে শুট করে বা চ্যাটে বললে আলাদাভাবে সাহায্য করা যাবে। আরও সাজাতে চাইলে একই প্ল্যান ধরে CapCut-এও এডিট করতে পারো।
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer>ভিডিও মেকার AI — বিষয় থেকে পুরো প্রোডাকশন প্যাক, এক পেজেই।</footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+    (function(){
+      "use strict";
+      var $ = function(id){ return document.getElementById(id); };
+      var els = {
+        topic:$("topic"), vtype:$("vtype"), platform:$("platform"), length:$("length"),
+        language:$("language"), tone:$("tone"), extra:$("extra"), err:$("formErr"),
+        empty:$("emptyState"), gen:$("generating"), result:$("result"),
+        projectsPanel:$("projectsPanel"), projectList:$("projectList"), toast:$("toast")
+      };
+      var state = { plan:null, projects:[], speaking:false };
+      var PALETTE = [
+        ["#0f4c46","#12836f"],["#8c2b12","#d95d28"],["#1d3a6e","#2f6fb2"],["#5b2a6e","#8a4fa8"],
+        ["#6e5410","#b8892f"],["#14532d","#2c8a4b"],["#7a1f2b","#b23a48"],["#23404d","#3d7a94"],["#4a2c14","#8a5a2b"]
+      ];
+      var PLATFORM_LABEL = { youtube:"YouTube", fiverr:"Fiverr গিগ গ্যালারি", facebook:"Facebook", reels:"TikTok / Reels" };
+      var TYPE_LABEL = { funny:"মজার / কমেডি", awareness:"সচেতনতামূলক", promo:"সার্ভিস প্রোমো", product:"প্রোডাক্ট প্রোমো", tutorial:"টিউটোরিয়াল", story:"গল্প / রিলস", business:"ব্যবসার পরিচিতি", edu:"শিক্ষামূলক", motivation:"মোটিভেশনাল", kids:"বাচ্চাদের ভিডিও" };
+      var PRESETS = {
+        "funny-snake": { topic:"সাপ নিয়ে মজার ভিডিও — সাপের মনের কথা: সাপ শুধু ইঁদুর খুঁজতে এসেছিল, মানুষ দেখে সেও ভয়ে দৌড়ায়, মানুষও দৌড়ায় — কে কাকে ভয় পায় বোঝা মুশকিল, শেষে হাসির পাঞ্চলাইন", type:"funny", platform:"reels", length:"30", lang:"bn", tone:"fun", extra:"শেষে বলবে — হাসি পেলে শেয়ার করো, আর সাপ দেখলে দূরে থাকো, মজা করলেও নিরাপত্তা আগে" },
+        "snake-aware": { topic:"চন্দ্রবোড়া (Russell's Viper) সাপ নিয়ে সচেতনতামূলক ভিডিও — কীভাবে চিনবে, কামড়ালে কী করবে, কী করবে না, দ্রুত হাসপাতালে যাওয়ার গুরুত্ব", type:"awareness", platform:"reels", length:"30", lang:"bn", tone:"serious", extra:"শেষে বলবে — সাপ দেখলে দূরে থাকুন, কামড়ালে বাঁধন দেবেন না, ওঝার কাছে যাবেন না, সরাসরি হাসপাতালে যান" },
+        "funny-village": { topic:"গ্রামের মজার গল্প — মোবাইল কিনতে গিয়ে গ্রামের চাচার কাণ্ড, সবাই হাসতে হাসতে শেষ, পরিবারের সবাই মিলে দেখার মতো পরিষ্কার মজা", type:"funny", platform:"reels", length:"30", lang:"bn", tone:"fun", extra:"শেষে বলবে — তোমার এলাকায় এমন মজার ঘটনা থাকলে কমেন্টে বলো" },
+        "fiverr": { topic:"আমার Fiverr ডেটা এন্ট্রি সার্ভিস — মেসি Excel পরিষ্কার করি, PDF থেকে Excel বানাই, সেলস ডেটা সাজাই, CRM ডেটা এন্ট্রি করি, ডাবল-চেক করে পরিষ্কার ফরম্যাটে ডেডলাইনের মধ্যে ডেলিভারি", type:"promo", platform:"fiverr", length:"30", lang:"bn", tone:"professional", extra:"শেষে বলবে — অর্ডারের আগে মেসেজ করুন" },
+        "excel": { topic:"মেসি Excel শিট পরিষ্কার করার ৩টি সহজ ধাপ — ডুপ্লিকেট সরানো, ফরম্যাট ঠিক করা, আর SUMIF দিয়ে সামারি বানানো", type:"tutorial", platform:"youtube", length:"30", lang:"bn", tone:"friendly", extra:"শেষে বলবে — পরের ভিডিওতে SUMIF-এর উদাহরণ দেখাবো" },
+        "motivation": { topic:"হাল ছেড়ো না — ছোট ছোট চেষ্টা প্রতিদিন করলেই একদিন বড় সাফল্য আসে, ব্যর্থতা মানেই শেষ নয়, ব্যর্থতা মানেই নতুন শুরু", type:"motivation", platform:"reels", length:"30", lang:"bn", tone:"serious", extra:"শেষে বলবে — আজ থেকে আবার শুরু করো, তুমি পারবে" },
+        "kids": { topic:"বাচ্চাদের জন্য মজার ছড়া-গল্প — ছোট্ট খরগোশ আর কচ্ছপের বন্ধুত্ব, রঙিন প্রাণী, সহজ ভাষা, শেষে ভালো একটা শিক্ষা", type:"kids", platform:"reels", length:"30", lang:"bn", tone:"friendly", extra:"শেষে বলবে — বন্ধুরা, আজকের শিক্ষা — বন্ধুকে কখনো ছোট করে দেখো না" }
+      };
+      var TONE_WORD = {
+        bn:{ professional:"যত্ন আর পেশাদারিত্বের সাথে", friendly:"বন্ধুর মতো সহজ করে", fun:"মজা করে, প্রাণখুলে", serious:"গম্ভীরভাবে, পরিষ্কার যুক্তিতে" },
+        en:{ professional:"with care and professionalism", friendly:"in a warm, friendly way", fun:"with energy and fun", serious:"clearly and seriously" }
+      };
+
+      function toast(msg){
+        els.toast.innerHTML = '<i data-lucide="check-circle-2"></i> ' + escapeHtml(msg);
+        els.toast.classList.add("show");
+        if (window.lucide) lucide.createIcons();
+        clearTimeout(toast._t);
+        toast._t = setTimeout(function(){ els.toast.classList.remove("show"); }, 2400);
+      }
+      function escapeHtml(s){
+        return String(s).replace(/[&<>"']/g, function(c){
+          return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+        });
+      }
+      function copyText(text, msg){
+        function done(){ toast(msg || "কপি হয়েছে"); }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+        } else fallback();
+        function fallback(){
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch(e){ toast("কপি হয়নি — হাতে সিলেক্ট করে কপি করো"); }
+          document.body.removeChild(ta);
+        }
+      }
+      function download(name, blob){
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 400);
+      }
+      function slugify(s){
+        var t = String(s).toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/gi,"-").replace(/^-+|-+$/g,"").slice(0,40);
+        return t || "video-plan";
+      }
+      /* Subject: first sentence of the topic, trimmed */
+      function subjectOf(topic){
+        var t = topic.replace(/\s+/g," ").trim();
+        var cut = t.split(/[।.!?—]/)[0].trim();
+        if (cut.length < 8) cut = t;
+        if (cut.length > 90) cut = cut.slice(0,90).trim() + "…";
+        return cut;
+      }
+      function shortSubject(topic){
+        var s = subjectOf(topic);
+        if (s.length > 46) s = s.slice(0,46).trim() + "…";
+        return s;
+      }
+
+      /* ---------- Plan generation (template engine) ---------- */
+      function buildScenes(o){
+        var S = shortSubject(o.topic), L = o.lang === "en" ? "en" : "bn";
+        var tone = (TONE_WORD[L] && TONE_WORD[L][o.tone]) || TONE_WORD.bn.friendly;
+        var arcs = {
+          promo: L === "en" ? [
+            { v:"Close-up of the messy problem your client faces — cluttered, confusing, unfinished.", t:"Still struggling with this?", w:"Stop scrolling — if this problem sounds familiar, the next few seconds are for you." },
+            { v:"Show the problem up close: highlight the worst part on screen with a zoom or circle.", t:"The problem is real", w:"Here is the truth: " + S + " — most people give up right at this point." },
+            { v:"Introduce your service: your workspace, your tools, you at work.", t:"Here is the fix", w:"That is exactly where I come in. I handle it " + tone + ", step by step." },
+            { v:"Before-and-after split screen: messy on the left, clean result on the right.", t:"Before → After", w:"Look at the difference. Clean, organised, and double-checked — every single time." },
+            { v:"Show 2–3 quick examples of finished work, one after another.", t:"Real, careful work", w:"Every detail is checked twice, the formatting stays clear, and deadlines are respected." },
+            { v:"End card with your service name and one clear instruction.", t:"Message me before you order", w: o.extra ? o.extra : "Message me before you order, tell me what you need, and let us get started." }
+          ] : [
+            { v:"ক্লায়েন্টের সমস্যার কাছ থেকে দৃশ্য — এলোমেলো, অগোছালো, অসম্পূর্ণ অবস্থা দেখাও।", t:"এই সমস্যায় আছো?", w:"থামো — এই সমস্যাটা চেনা লাগলে পরের কয়েক সেকেন্ড তোমার জন্যই।" },
+            { v:"সমস্যাটা জুম করে দেখাও — সবচেয়ে খারাপ অংশটা গোল দাগ বা হাইলাইট দিয়ে বোঝাও।", t:"সমস্যাটা আসলেই বড়", w:"সত্যি কথাটা হলো — " + S + "। বেশিরভাগ মানুষ ঠিক এই জায়গাতেই হাল ছেড়ে দেয়।" },
+            { v:"তোমার সার্ভিসের পরিচিতি — কাজের জায়গা, টুলস, তুমি কাজ করছো এমন দৃশ্য।", t:"সমাধান এখানেই", w:"ঠিক এখানেই আমি সাহায্য করি। ধাপে ধাপে, " + tone + " পুরো কাজটা গুছিয়ে দিই।" },
+            { v:"আগে-পরে পাশাপাশি দেখাও — বামে এলোমেলো, ডানে পরিষ্কার ফলাফল।", t:"আগে → পরে", w:"পার্থক্যটা দেখো। পরিষ্কার, সাজানো, আর প্রতিটা জিনিস দুইবার যাচাই করা।" },
+            { v:"শেষ করা কাজের ২–৩টা উদাহরণ একের পর এক দ্রুত দেখাও।", t:"যত্নে করা কাজ", w:"প্রতিটা খুঁটিনাটি দুইবার চেক করা হয়, ফরম্যাটিং থাকে পরিষ্কার, আর ডেডলাইন মানা হয় ঠিকঠাক।" },
+            { v:"শেষ কার্ড — সার্ভিসের নাম আর একটা পরিষ্কার নির্দেশ।", t:"অর্ডারের আগে মেসেজ করো", w: o.extra ? o.extra : "অর্ডারের আগে আমাকে মেসেজ করো, কী লাগবে বলো — শুরু করে দিই।" }
+          ],
+          product: L === "en" ? [
+            { v:"The product appears dramatically — best angle, best light.", t:"Meet your new favourite", w:"You have never seen anything like this — wait till you see what it does." },
+            { v:"The everyday problem this product solves, shown in one quick scene.", t:"Tired of this?", w:"We have all been there. The old way is slow, messy, and frustrating." },
+            { v:"Product in action — the key feature working, close-up.", t:"Watch it work", w:"Now watch this. One simple step, and the problem is just gone." },
+            { v:"Second and third best features, quick cuts.", t:"And there is more", w:"It does not stop there — every detail was made to make your day easier." },
+            { v:"Happy user moment: product fitting naturally into daily life.", t:"Made for your day", w:"Real people, real days, real difference. This is why it sells out." },
+            { v:"Product hero shot with price or offer and one clear next step.", t:"Get yours today", w: o.extra ? o.extra : "Tap the link, grab yours today, and thank yourself later." }
+          ] : [
+            { v:"প্রোডাক্টের সবচেয়ে সুন্দর অ্যাঙ্গেল — সেরা আলোয় নাটকীয়ভাবে হাজির করো।", t:"তোমার নতুন পছন্দ", w:"এমন জিনিস আগে দেখোনি — দাঁড়াও, এটা কী করতে পারে দেখলেই বুঝবে।" },
+            { v:"এই প্রোডাক্ট যে রোজকার সমস্যার সমাধান করে, এক ঝলকে সেই সমস্যা দেখাও।", t:"এতে বিরক্ত?", w:"আমরা সবাই এই জায়গায় ছিলাম। পুরনো উপায়টা ধীর, ঝামেলার আর বিরক্তিকর।" },
+            { v:"প্রোডাক্ট কাজ করছে — মূল ফিচারটা কাছ থেকে দেখাও।", t:"দেখো কীভাবে কাজ করে", w:"এবার দেখো। একটা সহজ ধাপ — আর সমস্যাটাই গায়েব।" },
+            { v:"দ্বিতীয় আর তৃতীয় সেরা ফিচার — দ্রুত কাটে দেখাও।", t:"আরও আছে", w:"এখানেই শেষ নয় — প্রতিটা খুঁটিনাটি বানানো তোমার দিনটা সহজ করার জন্য।" },
+            { v:"খুশি ব্যবহারকারীর মুহূর্ত — প্রোডাক্টটা দৈনন্দিন জীবনে মিশে গেছে।", t:"তোমার দিনের জন্য", w:"আসল মানুষ, আসল দিন, আসল পার্থক্য। এই কারণেই এটা এত চলে।" },
+            { v:"প্রোডাক্টের হিরো শট — দাম বা অফারসহ, একটা পরিষ্কার পরের ধাপ।", t:"আজই নিয়ে নাও", w: o.extra ? o.extra : "লিংকে চাপ দাও, আজই নিয়ে নাও — পরে নিজেকেই ধন্যবাদ দেবে।" }
+          ],
+          tutorial: L === "en" ? [
+            { v:"Show the finished result first — what the viewer will achieve.", t:"You will make THIS", w:"By the end of this video, you will be able to do exactly this. Let us start." },
+            { v:"List what is needed: tools or items on screen, one by one.", t:"What you need", w:"First, get these ready. Nothing fancy — you probably have them already." },
+            { v:"Step one, filmed clearly from above or close-up.", t:"Step 1", w:"Step one. Do this slowly and carefully — this part decides everything." },
+            { v:"Step two, same clear angle, slightly faster pace.", t:"Step 2", w:"Step two. See how it is coming together? You are halfway there." },
+            { v:"The most common mistake, shown and corrected.", t:"Avoid this mistake", w:"Careful — most people get this wrong. Do it this way instead." },
+            { v:"Final result reveal, then a recap of the steps in fast motion.", t:"You did it!", w:"And that is it — you just did it. Save this video so you can follow it again." },
+            { v:"End card: one question for the comments.", t:"Your turn — try it", w: o.extra ? o.extra : "Try it today and tell me in the comments how it went." }
+          ] : [
+            { v:"আগে শেষ ফলাফলটা দেখাও — দর্শক শেষে কী পারবে।", t:"শেষে এটা বানাতে পারবে", w:"এই ভিডিওর শেষে তুমি ঠিক এটাই করতে পারবে। চলো শুরু করি।" },
+            { v:"যা যা লাগবে — একে একে স্ক্রিনে দেখাও।", t:"যা যা লাগবে", w:"আগে এগুলো রেডি করো। কঠিন কিছু না — বেশিরভাগই তোমার কাছেই আছে।" },
+            { v:"প্রথম ধাপ — উপর থেকে বা কাছ থেকে পরিষ্কার করে দেখাও।", t:"ধাপ ১", w:"প্রথম ধাপ। ধীরে, মন দিয়ে করো — এই অংশটাই সব ঠিক করে দেয়।" },
+            { v:"দ্বিতীয় ধাপ — একই পরিষ্কার অ্যাঙ্গেল, একটু দ্রুত।", t:"ধাপ ২", w:"দ্বিতীয় ধাপ। দেখছো, আকার নিচ্ছে? অর্ধেক পথ এসে গেছো।" },
+            { v:"সবচেয়ে সাধারণ ভুলটা দেখিয়ে ঠিক করে দাও।", t:"এই ভুলটা কোরো না", w:"সাবধান — বেশিরভাগ মানুষ এখানেই ভুল করে। এর বদলে এভাবে করো।" },
+            { v:"শেষ ফলাফল দেখাও, তারপর ধাপগুলো দ্রুত ঝলকে আবার।", t:"হয়ে গেছে!", w:"ব্যাস — তুমি পেরে গেছো। ভিডিওটা সেভ করে রাখো, পরে আবার দেখে করতে পারবে।" },
+            { v:"শেষ কার্ড — কমেন্টের জন্য একটা প্রশ্ন।", t:"এবার তোমার পালা", w: o.extra ? o.extra : "আজই চেষ্টা করে কমেন্টে জানাও কেমন হলো।" }
+          ],
+          story: L === "en" ? [
+            { v:"Start mid-action — the most surprising moment first, no intro.", t:"Wait for it…", w:"Nobody believed this would happen. Least of all me." },
+            { v:"Flash back: how it all began, one quick scene.", t:"It started when…", w:"It started with " + S + ". At first, everything seemed normal." },
+            { v:"Things get harder — the turning point approaches.", t:"Then it changed", w:"But then, everything changed in a way nobody expected." },
+            { v:"The peak moment — hold the shot, let it breathe.", t:"The moment", w:"And in that moment, I knew there was no going back." },
+            { v:"Resolution: what it all meant, warm closing shot.", t:"The lesson", w: o.extra ? o.extra : "Sometimes the worst day teaches you the best lesson. Follow for part two." }
+          ] : [
+            { v:"মাঝখান থেকে শুরু — সবচেয়ে অবাক করা মুহূর্তটা আগে, কোনো ভূমিকা নয়।", t:"শেষটা দেখো…", w:"কেউ বিশ্বাস করেনি এমন হবে। আমিও না।" },
+            { v:"ফ্ল্যাশব্যাক — কীভাবে শুরু হয়েছিল, এক ঝলকে।", t:"শুরুটা ছিল এমন…", w:"শুরুটা ছিল — " + S + "। প্রথমে সবকিছুই স্বাভাবিক মনে হয়েছিল।" },
+            { v:"পরিস্থিতি কঠিন হতে থাকে — মোড় ঘোরার মুহূর্ত আসছে।", t:"তারপর সব বদলে গেল", w:"কিন্তু তারপর এমনভাবে সব বদলে গেল, যা কেউ ভাবতেই পারেনি।" },
+            { v:"সবচেয়ে বড় মুহূর্ত — শটটা ধরে রাখো, দর্শককে অনুভব করতে দাও।", t:"সেই মুহূর্তটা", w:"আর ঠিক সেই মুহূর্তে বুঝলাম — আর পেছনে ফেরার পথ নেই।" },
+            { v:"সমাপ্তি — সবকিছুর মানে, উষ্ণ শেষ দৃশ্য।", t:"শেখা কথাটা", w: o.extra ? o.extra : "কখনো কখনো সবচেয়ে খারাপ দিনটাই সবচেয়ে বড় শিক্ষা দেয়। পরের পর্বের জন্য ফলো করো।" }
+          ],
+          business: L === "en" ? [
+            { v:"Your business from outside or your team at work — alive and real.", t:"Welcome to us", w:"Welcome. This is who we are, and this is what we do best." },
+            { v:"The customer problem your business exists to solve.", t:"We know the problem", w:"Our customers come to us because of one thing: " + S + "." },
+            { v:"Your process or craft — hands at work, real footage.", t:"How we work", w:"Here is how we do it — " + tone + ", with nothing hidden." },
+            { v:"What makes you different: one proof point on screen.", t:"Why choose us", w:"Anyone can promise. We show our work, our care, and our results." },
+            { v:"Location, hours, or how to reach you — clean end card.", t:"Visit us / Contact us", w: o.extra ? o.extra : "Come and see for yourself — or message us today to get started." }
+          ] : [
+            { v:"ব্যবসার বাইরে থেকে বা টিম কাজ করছে — জীবন্ত, আসল দৃশ্য।", t:"আমাদের কাছে স্বাগতম", w:"স্বাগতম। আমরা কারা, আর আমরা সবচেয়ে ভালো যেটা করি — সেটাই দেখো।" },
+            { v:"কাস্টমারের যে সমস্যার সমাধানের জন্যই এই ব্যবসা।", t:"সমস্যাটা আমরা জানি", w:"কাস্টমাররা আমাদের কাছে আসে একটা কারণেই — " + S + "।" },
+            { v:"তোমাদের কাজের প্রক্রিয়া — হাতে কাজ চলছে, আসল ফুটেজ।", t:"আমরা যেভাবে কাজ করি", w:"আমরা এভাবেই কাজ করি — " + tone + ", লুকানোর কিছু নেই।" },
+            { v:"তোমাদের আলাদা করে তোলে যেটা — একটা প্রমাণ স্ক্রিনে।", t:"কেন আমরাই", w:"প্রতিশ্রুতি সবাই দিতে পারে। আমরা দেখাই কাজ, যত্ন আর ফলাফল।" },
+            { v:"ঠিকানা, সময় বা যোগাযোগের উপায় — পরিষ্কার শেষ কার্ড।", t:"এসো / যোগাযোগ করো", w: o.extra ? o.extra : "নিজে এসে দেখে যাও — অথবা আজই মেসেজ করে শুরু করো।" }
+          ],
+          edu: L === "en" ? [
+            { v:"The big question written large on screen.", t:"The big question", w:"Here is a question almost everyone gets wrong. Can you answer it?" },
+            { v:"Simple visual setup — diagram, object, or example.", t:"First, the basics", w:"Let us start from the very beginning. Forget everything complicated." },
+            { v:"The core idea explained with one everyday example.", t:"The key idea", w:"Here is the core idea, with an example from daily life: " + S + "." },
+            { v:"A second example that makes it unforgettable.", t:"Another example", w:"Still not clear? One more example — this one will make it stick." },
+            { v:"Quick recap: three points appear one by one.", t:"Remember these 3", w:"So remember three things — and you have understood the whole topic." },
+            { v:"End card with a practice question for the viewer.", t:"Now you try", w: o.extra ? o.extra : "Now your turn — answer in the comments, and follow for the next lesson." }
+          ] : [
+            { v:"বড় প্রশ্নটা স্ক্রিনে বড় করে লেখা।", t:"বড় প্রশ্নটা", w:"এমন একটা প্রশ্ন, যেটায় প্রায় সবাই ভুল করে। তুমি পারবে তো?" },
+            { v:"সহজ ভিজ্যুয়াল সেটআপ — ডায়াগ্রাম, জিনিস বা উদাহরণ।", t:"আগে বেসিকটা", w:"একদম শুরু থেকে শুরু করি। জটিল সব ভুলে যাও।" },
+            { v:"মূল ধারণাটা রোজকার একটা উদাহরণ দিয়ে বোঝাও।", t:"মূল ধারণা", w:"মূল ধারণাটা হলো — রোজকার জীবনের উদাহরণে বললে: " + S + "।" },
+            { v:"দ্বিতীয় উদাহরণ — যেটা মনে গেঁথে যাবে।", t:"আরেকটা উদাহরণ", w:"এখনো পরিষ্কার না? আরেকটা উদাহরণ দিই — এটা মনে থেকে যাবে।" },
+            { v:"দ্রুত রিক্যাপ — তিনটা পয়েন্ট একে একে স্ক্রিনে।", t:"এই ৩টা মনে রাখো", w:"তাহলে তিনটা কথা মনে রাখো — পুরো বিষয়টাই বুঝে গেলে।" },
+            { v:"শেষ কার্ড — দর্শকের জন্য একটা প্র্যাকটিস প্রশ্ন।", t:"এবার তুমি চেষ্টা করো", w: o.extra ? o.extra : "এবার তোমার পালা — কমেন্টে উত্তর দাও, আর পরের পাঠের জন্য ফলো করো।" }
+          ]
+        };
+        arcs.funny = L === "en" ? [
+            { v:"A character walks in confidently — then sees the funny situation and freezes.", t:"Wait… what?!", w:"Everything was normal… until this happened. Watch till the end, you will laugh." },
+            { v:"Close-up reaction: wide eyes, confused face, funny pause.", t:"The confusion", w:"He could not believe his eyes. And honestly? Neither could I." },
+            { v:"The funny misunderstanding gets bigger — both sides react to each other.", t:"Both are scared!", w:"Here is the funny part — both sides are scared of each other!" },
+            { v:"The chase / funny chaos moment — fast cuts, exaggerated reactions.", t:"Run! 😂", w:"One runs this way, the other runs that way — pure comedy chaos!" },
+            { v:"Calm ending with the punchline text big on screen.", t:"Who fears whom?", w: o.extra ? o.extra : "So tell me in the comments — who was more scared? Share if you laughed!" }
+          ] : [
+            { v:"একজন আত্মবিশ্বাস নিয়ে হেঁটে আসছে — তারপর মজার পরিস্থিতি দেখে থমকে দাঁড়ায়, বড় করে রিঅ্যাকশন দেখাও।", t:"আরে… এটা কী?!", w:"সবকিছু স্বাভাবিকই ছিল… তারপর যা হলো! শেষ পর্যন্ত দেখো, হাসি থামবে না।" },
+            { v:"কাছ থেকে অবাক রিঅ্যাকশন — চোখ বড়, হতভম্ব মুখ, একটু থেমে যাওয়া মুহূর্ত।", t:"হতভম্ব অবস্থা", w:"সে নিজের চোখকেই বিশ্বাস করতে পারছিল না। সত্যি বলতে — আমিও না!" },
+            { v:"মজার ভুল-বোঝাবুঝি বড় হতে থাকে — দুই পক্ষই একে অপরকে দেখে ঘাবড়ে যায়।", t:"দুজনেই ভয় পেয়েছে!", w:"মজার ব্যাপারটা হলো — দুই পক্ষই একে অপরকে ভয় পাচ্ছে!" },
+            { v:"দৌড়াদৌড়ি আর মজার বিশৃঙ্খলা — দ্রুত কাট, বড় বড় রিঅ্যাকশন, প্রাণবন্ত মুহূর্ত।", t:"দৌড়! 😂", w:"একজন দৌড়ায় এদিকে, আরেকজন ওদিকে — পুরো কমেডি কাণ্ড!" },
+            { v:"শান্ত শেষ দৃশ্য — পাঞ্চলাইনটা বড় লেখায় স্ক্রিনে।", t:"কে কাকে ভয় পায়?", w: o.extra ? o.extra : "এবার কমেন্টে বলো — কে বেশি ভয় পেয়েছিল? হাসি পেলে শেয়ার করো!" }
+          ];
+        arcs.awareness = L === "en" ? [
+            { v:"Show the danger clearly from a safe distance — warning colours, serious tone.", t:"⚠ Know this danger", w:"This can save a life. Please watch carefully and share this with your family." },
+            { v:"How to identify it: key signs appear one by one on screen.", t:"How to identify", w:"Remember these signs: " + S + ". Identification is the first protection." },
+            { v:"What NOT to do — each wrong action crossed out on screen.", t:"Never do this", w:"Never do these mistakes — they make things worse, not better." },
+            { v:"What TO do — correct steps shown calmly, one by one.", t:"Do this instead", w:"Stay calm, keep the person still, and get to a hospital as fast as possible." },
+            { v:"Final warning card with the main message large.", t:"Stay away, stay safe", w: o.extra ? o.extra : "Stay away, stay safe — and share this so someone else stays safe too." }
+          ] : [
+            { v:"নিরাপদ দূরত্ব থেকে বিপদটা পরিষ্কার করে দেখাও — সতর্ক রঙ, গম্ভীর টোন।", t:"⚠ এই বিপদটা চিনে রাখো", w:"এই ভিডিওটা একটা জীবন বাঁচাতে পারে। মন দিয়ে দেখো, পরিবারের সাথে শেয়ার করো।" },
+            { v:"কীভাবে চিনবে — মূল লক্ষণগুলো একে একে স্ক্রিনে দেখাও।", t:"চেনার উপায়", w:"এই লক্ষণগুলো মনে রাখো — " + S + "। চিনতে পারাটাই প্রথম সুরক্ষা।" },
+            { v:"কী করা যাবে না — প্রতিটা ভুল কাজে লাল ক্রস দিয়ে দেখাও।", t:"এগুলো কখনো করবে না", w:"এই ভুলগুলো কখনো করবে না — এতে উপকারের বদলে ক্ষতি বাড়ে।" },
+            { v:"কী করতে হবে — সঠিক ধাপগুলো শান্তভাবে একে একে দেখাও।", t:"যা করতে হবে", w:"শান্ত থাকো, আক্রান্ত জায়গা নাড়াবে না, যত দ্রুত সম্ভব হাসপাতালে যাও।" },
+            { v:"শেষ সতর্ক কার্ড — মূল বার্তাটা বড় করে।", t:"দূরে থাকো, নিরাপদ থাকো", w: o.extra ? o.extra : "দূরে থাকো, নিরাপদ থাকো — আর শেয়ার করো, যাতে আরেকজনও নিরাপদ থাকে।" }
+          ];
+        arcs.motivation = L === "en" ? [
+            { v:"A person sitting alone, head down — the low moment everyone knows.", t:"Feeling like giving up?", w:"I know this feeling. The moment when everything says: give up." },
+            { v:"One small step taken — getting up, starting again, close-up of hands at work.", t:"One small step", w:"But success never starts big. It starts with one small step, today." },
+            { v:"Days passing in fast motion — effort repeated again and again.", t:"Every single day", w:"Not talent. Not luck. Just showing up, every single day." },
+            { v:"The result appears — the same person, now confident and smiling.", t:"It is working", w:"Slowly, quietly, it starts working. This is how change actually happens." },
+            { v:"Sunrise / bright final shot with the message large.", t:"Your turn starts today", w: o.extra ? o.extra : "Start again today. You can do this — I believe in you." }
+          ] : [
+            { v:"একা বসে থাকা মানুষ, মাথা নিচু — সবার চেনা সেই হতাশ মুহূর্ত, ধীরে ধীরে জুম ইন।", t:"হাল ছাড়তে ইচ্ছে করছে?", w:"এই অনুভূতিটা আমি জানি। যখন সবকিছু বলে — হাল ছেড়ে দাও।" },
+            { v:"একটা ছোট্ট পদক্ষেপ — উঠে দাঁড়ানো, আবার শুরু করা, কাজে হাত দেওয়ার ক্লোজ-আপ।", t:"একটা ছোট্ট পদক্ষেপ", w:"কিন্তু সাফল্য কখনো বড় করে শুরু হয় না। শুরু হয় আজকের একটা ছোট্ট পদক্ষেপ দিয়ে।" },
+            { v:"দিনের পর দিন দ্রুত ঝলকে — চেষ্টা বারবার, থামা নয়।", t:"প্রতিদিন, প্রতিদিন", w:"প্রতিভা নয়, ভাগ্য নয়। শুধু প্রতিদিন লেগে থাকা।" },
+            { v:"ফলাফল দেখা যাচ্ছে — একই মানুষ, এবার আত্মবিশ্বাসী, হাসিমুখ।", t:"কাজ হচ্ছে", w:"ধীরে ধীরে, নীরবে — কাজ হতে শুরু করে। পরিবর্তন আসলে এভাবেই আসে।" },
+            { v:"সূর্যোদয় / উজ্জ্বল শেষ দৃশ্য — বার্তাটা বড় করে।", t:"তোমার শুরু আজ থেকেই", w: o.extra ? o.extra : "আজ থেকে আবার শুরু করো। তুমি পারবে — আমি বিশ্বাস করি।" }
+          ];
+        arcs.kids = L === "en" ? [
+            { v:"Colourful opening — cute animal characters bounce in one by one.", t:"Once upon a time…", w:"Once upon a time, in a green green forest, lived two little friends." },
+            { v:"The characters play together — bright colours, happy movement.", t:"Best friends", w:"They played together, laughed together, and shared everything." },
+            { v:"A small problem appears — the characters look worried, then think.", t:"Oh no, a problem!", w:"But one day, a problem came. What will the little friends do now?" },
+            { v:"They solve it together — teamwork moment, big smiles.", t:"Together we can!", w:"Together, they did it! Because friends always help each other." },
+            { v:"Happy ending dance — all characters together, lesson on screen.", t:"The lesson", w: o.extra ? o.extra : "And the lesson is — a true friend is the biggest treasure. Bye bye, friends!" }
+          ] : [
+            { v:"রঙিন শুরু — কিউট প্রাণীর চরিত্রগুলো লাফিয়ে লাফিয়ে একে একে আসে।", t:"এক দেশে ছিল…", w:"এক সবুজ বনে থাকত দুই ছোট্ট বন্ধু। তাদের গল্পটা আজ শোনো।" },
+            { v:"চরিত্রগুলো একসাথে খেলছে — উজ্জ্বল রঙ, আনন্দের নড়াচড়া।", t:"সেরা বন্ধু", w:"তারা একসাথে খেলত, হাসত, আর সবকিছু ভাগ করে নিত।" },
+            { v:"ছোট্ট একটা সমস্যা আসে — চরিত্রগুলো চিন্তিত, তারপর ভাবতে থাকে।", t:"ওরে বাবা, সমস্যা!", w:"কিন্তু একদিন একটা সমস্যা এলো। ছোট্ট বন্ধুরা এখন কী করবে?" },
+            { v:"একসাথে সমাধান করে ফেলে — দলবদ্ধ মুহূর্ত, বড় হাসি।", t:"একসাথে পারি!", w:"একসাথে তারা পেরে গেল! কারণ বন্ধু মানেই একে অপরের পাশে থাকা।" },
+            { v:"খুশির শেষ নাচ — সব চরিত্র একসাথে, শিক্ষাটা স্ক্রিনে।", t:"আজকের শিক্ষা", w: o.extra ? o.extra : "আজকের শিক্ষা — সত্যিকারের বন্ধুই সবচেয়ে বড় সম্পদ। টা টা, বন্ধুরা!" }
+          ];
+        var arc = arcs[o.type] || arcs.promo;
+        var countByLen = { "15":3, "30":5, "60":6, "90":7 };
+        var n = Math.min(countByLen[o.seconds] || 5, arc.length);
+        var picked;
+        if (n >= arc.length) picked = arc.slice();
+        else if (n === 3) picked = [arc[0], arc[Math.floor(arc.length/2)], arc[arc.length-1]];
+        else {
+          picked = arc.slice(0, n - 1).concat([arc[arc.length - 1]]);
+        }
+        var per = Math.round((o.seconds / n) * 10) / 10;
+        var t = 0;
+        return picked.map(function(s, i){
+          var dur = (i === picked.length - 1) ? Math.round((o.seconds - t) * 10) / 10 : per;
+          var sc = { n:i + 1, start:t, end:Math.round((t + dur) * 10) / 10, dur:dur, visual:s.v, text:s.t, voice:s.w };
+          t += dur; return sc;
+        });
+      }
+
+      function buildPlan(o){
+        var L = o.lang === "en" ? "en" : "bn";
+        var S = shortSubject(o.topic), full = subjectOf(o.topic);
+        var scenes = buildScenes(o);
+        var titles = L === "en" ? [
+          S + " — Done Right, Start to Finish",
+          "Watch This Before You Start: " + S,
+          S + " | Simple, Clear, Step by Step"
+        ] : [
+          S + " — শুরু থেকে শেষ, ঠিকঠাকভাবে",
+          "শুরু করার আগে এটা দেখো: " + S,
+          S + " | সহজ করে, ধাপে ধাপে"
+        ];
+        if (o.lang === "mix") titles = [S + " — Done Right, Start to Finish", S + " | ধাপে ধাপে সহজ করে", "Watch This First: " + S];
+        var hook = scenes[0].voice;
+        var thumbs = L === "en" ? [
+          { t:"Big text, one face, one object", d:"3 words maximum in bold, a surprised or confident expression, the main object large on the right.", c:0 },
+          { t:"Before / After split", d:"Left side messy or dull, right side clean and bright, a bold arrow in the middle.", c:2 },
+          { t:"The result, full-frame", d:"Show only the finished result with one short promise underneath — nothing else competing for attention.", c:5 }
+        ] : [
+          { t:"বড় লেখা, একটা মুখ, একটা জিনিস", d:"সর্বোচ্চ ৩ শব্দের বড় বোল্ড লেখা, অবাক বা আত্মবিশ্বাসী ভাব, মূল জিনিসটা ডানে বড় করে।", c:0 },
+          { t:"আগে / পরে ভাগ করা", d:"বামে এলোমেলো বা ম্লান, ডানে পরিষ্কার আর উজ্জ্বল, মাঝখানে বড় তীর চিহ্ন।", c:2 },
+          { t:"ফলাফলটাই পুরো ফ্রেমে", d:"শুধু শেষ ফলাফলটা দেখাও, নিচে এক লাইনের প্রতিশ্রুতি — মনোযোগ কাড়ার আর কিছু নয়।", c:5 }
+        ];
+        var words = o.topic.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(function(w){ return w.length > 3; });
+        var tagSet = [];
+        words.slice(0, 20).forEach(function(w){ var t = "#" + w; if (tagSet.indexOf(t) === -1) tagSet.push(t); });
+        var baseTags = L === "en"
+          ? ["#video", "#howto", "#tips", "#learnontiktok", "#fyp"]
+          : ["#বাংলা", "#ভিডিও", "#টিপস", "#শিখুন", "#fyp"];
+        if (o.type === "promo") baseTags = ["#fiverr", "#freelancing", "#dataentry", "#excel", "#smallbusiness"];
+        if (o.platform === "youtube") baseTags.push("#youtube", "#viralvideo");
+        baseTags.forEach(function(t){ if (tagSet.indexOf(t) === -1) tagSet.push(t); });
+        var tags = tagSet.slice(0, 12);
+        var checklist = L === "en" ? [
+          "Film or collect every scene in the storyboard order",
+          "Record the voiceover in a quiet room, one scene at a time",
+          "Add the on-screen text exactly as written in each scene",
+          "Place the captions (.srt) file on the timeline",
+          "Add light background music — keep it under the voice",
+          "Export in " + (o.platform === "reels" ? "1080×1920 (vertical)" : "1920×1080 or 1280×720 (landscape)"),
+          "Use thumbnail idea 1 and copy the title exactly",
+          "Paste the hashtags in the description before posting"
+        ] : [
+          "স্টোরিবোর্ডের ক্রম অনুযায়ী প্রতিটা সিনের ভিডিও তোলো বা জোগাড় করো",
+          "শান্ত ঘরে ভয়েসওভার রেকর্ড করো — একবারে একটা সিন করে",
+          "প্রতিটা সিনের স্ক্রিনের লেখা ঠিক যেমন আছে তেমনই বসাও",
+          "ক্যাপশন (.srt) ফাইলটা টাইমলাইনে বসাও",
+          "হালকা ব্যাকগ্রাউন্ড মিউজিক দাও — ভয়েসের নিচে রাখো",
+          "এক্সপোর্ট করো " + (o.platform === "reels" ? "1080×1920 (খাড়া)" : "1920×1080 বা 1280×720 (ল্যান্ডস্কেপ)") + " সাইজে",
+          "থাম্বনেইল আইডিয়া ১ ব্যবহার করো, শিরোনামটা ঠিকঠাক কপি করো",
+          "পোস্ট করার আগে বর্ণনায় হ্যাশট্যাগগুলো বসাও"
+        ];
+        return {
+          topic:o.topic, subject:full, type:o.type, platform:o.platform, seconds:o.seconds,
+          lang:o.lang, tone:o.tone, extra:o.extra, titles:titles, hook:hook, scenes:scenes,
+          script:scenes.map(function(s){ return s.voice; }).join("\n"),
+          thumbs:thumbs, tags:tags, checklist:checklist,
+          words: scenes.reduce(function(a,s){ return a + s.voice.split(/\s+/).length; }, 0)
+        };
+      }
+
+      function fmtTime(sec){
+        var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function srtTime(sec){
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60),
+            s = Math.floor(sec % 60), ms = Math.round((sec - Math.floor(sec)) * 1000);
+        function p(n, l){ n = String(n); while (n.length < l) n = "0" + n; return n; }
+        return p(h,2) + ":" + p(m,2) + ":" + p(s,2) + "," + p(ms,3);
+      }
+      function buildSRT(plan){
+        return plan.scenes.map(function(s, i){
+          return (i + 1) + "\n" + srtTime(s.start) + " --> " + srtTime(s.end) + "\n" + s.voice + "\n";
+        }).join("\n");
+      }
+      function planAsText(plan){
+        var L = plan.lang === "en" ? "en" : "bn";
+        var out = [];
+        out.push((L === "en" ? "VIDEO PLAN — " : "ভিডিও প্ল্যান — ") + plan.subject);
+        out.push((L === "en" ? "Type: " : "ধরন: ") + TYPE_LABEL[plan.type] + " | " +
+                 (L === "en" ? "Platform: " : "প্ল্যাটফর্ম: ") + PLATFORM_LABEL[plan.platform] + " | " +
+                 (L === "en" ? "Length: " : "দৈর্ঘ্য: ") + plan.seconds + (L === "en" ? "s" : " সেকেন্ড"));
+        out.push("\n" + (L === "en" ? "TITLE OPTIONS" : "শিরোনামের বিকল্প"));
+        plan.titles.forEach(function(t, i){ out.push((i + 1) + ". " + t); });
+        out.push("\n" + (L === "en" ? "HOOK (first 3 seconds)" : "হুক (প্রথম ৩ সেকেন্ড)"));
+        out.push(plan.hook);
+        out.push("\n" + (L === "en" ? "STORYBOARD" : "স্টোরিবোর্ড"));
+        plan.scenes.forEach(function(s){
+          out.push("Scene " + s.n + " (" + fmtTime(s.start) + "–" + fmtTime(s.end) + ")");
+          out.push("  Visual: " + s.visual);
+          out.push("  On-screen: " + s.text);
+          out.push("  Voice: " + s.voice);
+        });
+        out.push("\n" + (L === "en" ? "FULL VOICEOVER SCRIPT" : "পুরো ভয়েসওভার স্ক্রিপ্ট"));
+        out.push(plan.script);
+        out.push("\n" + (L === "en" ? "THUMBNAIL IDEAS" : "থাম্বনেইল আইডিয়া"));
+        plan.thumbs.forEach(function(t, i){ out.push((i + 1) + ". " + t.t + " — " + t.d); });
+        out.push("\n" + (L === "en" ? "HASHTAGS" : "হ্যাশট্যাগ"));
+        out.push(plan.tags.join(" "));
+        out.push("\n" + (L === "en" ? "CHECKLIST" : "চেকলিস্ট"));
+        plan.checklist.forEach(function(c){ out.push("☐ " + c); });
+        return out.join("\n");
+      }
+
+      /* ---------- Scene image (canvas PNG) ---------- */
+      function drawSceneImage(plan, scene){
+        var vertical = plan.platform === "reels";
+        var W = vertical ? 720 : 1280, H = vertical ? 1280 : 720;
+        var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        var pal = PALETTE[(scene.n - 1) % PALETTE.length];
+        var g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.beginPath(); ctx.arc(W * 0.85, H * 0.16, W * 0.22, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(W * 0.08, H * 0.92, W * 0.16, 0, Math.PI * 2); ctx.fill();
+        /* play circle */
+        ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 3;
+        ctx.fillStyle = "rgba(255,255,255,0.18)";
+        ctx.beginPath(); ctx.arc(W / 2, H * 0.36, 52, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 16, H * 0.36 - 24); ctx.lineTo(W / 2 - 16, H * 0.36 + 24); ctx.lineTo(W / 2 + 26, H * 0.36);
+        ctx.closePath(); ctx.fill();
+        /* scene badge */
+        ctx.fillStyle = "rgba(0,0,0,0.4)";
+        var badge = "Scene " + scene.n + "  •  " + fmtTime(scene.start) + "–" + fmtTime(scene.end);
+        ctx.font = "600 26px 'Hind Siliguri', sans-serif";
+        var bw = ctx.measureText(badge).width + 36;
+        roundRect(ctx, 36, 36, bw, 46, 23); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.textBaseline = "middle";
+        ctx.fillText(badge, 54, 60);
+        /* on-screen text, wrapped */
+        ctx.font = "700 " + (vertical ? 54 : 58) + "px 'Hind Siliguri','Archivo',sans-serif";
+        ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 12;
+        wrapText(ctx, scene.text, 48, H * 0.58, W - 96, vertical ? 70 : 74, 4);
+        ctx.shadowBlur = 0;
+        /* voice line, smaller */
+        ctx.font = "400 " + (vertical ? 30 : 29) + "px 'Hind Siliguri',sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        wrapText(ctx, scene.voice, 48, H * 0.80, W - 96, 42, 3);
+        ctx.font = "600 24px 'Hind Siliguri',sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.fillText("ভিডিও মেকার AI", 48, H - 34);
+        cv.toBlob(function(blob){
+          if (blob) download("scene-" + scene.n + ".png", blob);
+          toast("সিন " + scene.n + "-এর ছবি ডাউনলোড হচ্ছে");
+        }, "image/png");
+      }
+      function roundRect(ctx, x, y, w, h, r){
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function wrapText(ctx, text, x, y, maxW, lineH, maxLines){
+        var words = String(text).split(/\s+/), line = "", lines = [];
+        for (var i = 0; i < words.length; i++){
+          var test = line ? line + " " + words[i] : words[i];
+          if (ctx.measureText(test).width > maxW && line){ lines.push(line); line = words[i]; }
+          else line = test;
+        }
+        if (line) lines.push(line);
+        lines.slice(0, maxLines).forEach(function(l, i){ ctx.fillText(l, x, y + i * lineH); });
+      }
+
+      /* ---------- Real video rendering (Canvas + MediaRecorder) ---------- */
+      var TYPE_EMOJI = { funny:"😂", awareness:"🐍", promo:"💼", product:"🛍️", tutorial:"🎓", story:"🎬", business:"🏪", edu:"📚", motivation:"🔥", kids:"🧒" };
+      function drawVideoFrame(ctx, W, H, plan, scene, localT, dur, animStyle, globalT){
+        var pal = PALETTE[(scene.n - 1) % PALETTE.length];
+        var p = dur > 0 ? Math.min(1, localT / dur) : 1;
+        var fadeIn = Math.min(1, localT / 0.5), fadeOut = Math.min(1, Math.max(0, (dur - localT) / 0.5));
+        var alpha = Math.min(fadeIn, fadeOut);
+        var g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        /* moving decorative circles */
+        ctx.fillStyle = "rgba(255,255,255,0.09)";
+        var cx1 = W * (0.82 + 0.05 * Math.sin(globalT * 0.7)), cy1 = H * (0.14 + 0.04 * Math.cos(globalT * 0.6));
+        ctx.beginPath(); ctx.arc(cx1, cy1, W * 0.20, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(W * 0.08, H * 0.94, W * 0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.globalAlpha = alpha;
+        /* big scene number */
+        ctx.font = "800 " + Math.round(W * 0.22) + "px Archivo, sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.textAlign = "right";
+        ctx.fillText(String(scene.n), W - 30, H * 0.26); ctx.textAlign = "left";
+        /* animated character / emoji */
+        var emoji = TYPE_EMOJI[plan.type] || "🎬";
+        var bounce = animStyle === "bounce" ? Math.abs(Math.sin(globalT * 3.2)) * H * 0.035 : 0;
+        var zoom = animStyle === "zoom" ? 1 + p * 0.12 : 1;
+        var slideX = animStyle === "slide" ? (1 - Math.min(1, localT / 0.6)) * -W * 0.12 : 0;
+        ctx.font = Math.round(W * 0.16 * zoom) + "px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(emoji, W / 2 + slideX, H * 0.34 - bounce);
+        ctx.textAlign = "left";
+        /* badge */
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        var badge = "সিন " + scene.n + "/" + plan.scenes.length + "  •  " + fmtTime(scene.start) + "–" + fmtTime(scene.end);
+        ctx.font = "600 " + Math.round(W * 0.022) + "px 'Hind Siliguri', sans-serif";
+        var bw = ctx.measureText(badge).width + 36;
+        roundRect(ctx, 34, 30, bw, 44, 22); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(badge, 52, 53);
+        /* on-screen text */
+        var pop = animStyle === "slide" ? Math.min(1, localT / 0.45) : 1;
+        ctx.save(); ctx.translate(W / 2, H * 0.52); ctx.scale(pop, pop); ctx.translate(-W / 2, -H * 0.52);
+        ctx.font = "700 " + Math.round(W * 0.048) + "px 'Hind Siliguri','Archivo',sans-serif";
+        ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 14;
+        wrapText(ctx, scene.text, 46, H * 0.52, W - 92, Math.round(W * 0.062), 3);
+        ctx.restore(); ctx.shadowBlur = 0;
+        /* caption (voice line) in a dark bar */
+        var capH = H * 0.20;
+        ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, H - capH - 26, W, capH);
+        ctx.font = "500 " + Math.round(W * 0.026) + "px 'Hind Siliguri',sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.96)";
+        wrapText(ctx, scene.voice, 46, H - capH + 8, W - 92, Math.round(W * 0.038), 3);
+        ctx.restore();
+        /* overall progress bar */
+        var totalP = plan.seconds > 0 ? Math.min(1, (scene.start + localT) / plan.seconds) : p;
+        ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(0, H - 10, W, 10);
+        ctx.fillStyle = "#ff5a3c"; ctx.fillRect(0, H - 10, W * totalP, 10);
+        ctx.font = "600 " + Math.round(W * 0.018) + "px 'Hind Siliguri',sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.fillText("ভিডিও মেকার AI", 46, H - 34);
+      }
+      function makeVideo(plan){
+        var canvas = $("videoCanvas"), status = $("videoStatus"), fill = $("videoProgressFill"), track = $("videoProgress"), slot = $("videoDlSlot");
+        if (!canvas || !status) return;
+        canvas.style.display = "block";
+        var wrap0 = $("videoWrap"); if (wrap0){ var pv = wrap0.querySelector("video"); if (pv) pv.remove(); }
+        if (!("MediaRecorder" in window) || !canvas.captureStream){
+          status.textContent = "এই ব্রাউজারে সরাসরি ভিডিও বানানো যায় না — Chrome ব্যবহার করে আবার চেষ্টা করো। ততক্ষণে প্ল্যান, ছবি আর ক্যাপশন ডাউনলোড করে CapCut-এ বানাতে পারো।";
+          return;
+        }
+        var musicSel = $("musicSel") ? $("musicSel").value : "none";
+        var animStyle = $("animSel") ? $("animSel").value : "bounce";
+        var W = canvas.width, H = canvas.height, ctx = canvas.getContext("2d");
+        var stream = canvas.captureStream(30);
+        var audioCtx = null, musicNodes = [];
+        if (musicSel !== "none"){
+          try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            var dest = audioCtx.createMediaStreamDestination();
+            var master = audioCtx.createGain(); master.gain.value = 0.12; master.connect(dest);
+            var notes = musicSel === "upbeat" ? [261.6, 329.6, 392, 523.3] : [220, 261.6, 329.6];
+            notes.forEach(function(f, idx){
+              var osc = audioCtx.createOscillator(), gn = audioCtx.createGain();
+              osc.type = musicSel === "upbeat" ? "triangle" : "sine"; osc.frequency.value = f;
+              gn.gain.value = 0.5 / notes.length;
+              var lfo = audioCtx.createOscillator(), lfoG = audioCtx.createGain();
+              lfo.frequency.value = musicSel === "upbeat" ? 2 + idx : 0.4 + idx * 0.2; lfoG.gain.value = 0.18;
+              lfo.connect(lfoG); lfoG.connect(gn.gain);
+              osc.connect(gn); gn.connect(master); osc.start(); lfo.start();
+              musicNodes.push(osc, lfo);
+            });
+            dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); });
+          } catch(e){ audioCtx = null; }
+        }
+        var mime = "";
+        ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"].forEach(function(m){ if (!mime && window.MediaRecorder && MediaRecorder.isTypeSupported(m)) mime = m; });
+        var rec;
+        try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5000000 } : { videoBitsPerSecond: 5000000 }); }
+        catch(e){ status.textContent = "ভিডিও রেকর্ডার চালু হয়নি — Chrome-এ আবার চেষ্টা করো।"; return; }
+        var chunks = [];
+        rec.ondataavailable = function(ev){ if (ev.data && ev.data.size) chunks.push(ev.data); };
+        track.classList.add("show"); slot.innerHTML = "";
+        status.textContent = "ভিডিও তৈরি হচ্ছে… এই ট্যাবটা খোলা রাখো, অন্য কোথাও চাপ দিও না।";
+        var startTs = null, rafId = null, stopped = false;
+        rec.onstop = function(){
+          if (audioCtx){ musicNodes.forEach(function(n){ try{ n.stop(); }catch(e){} }); audioCtx.close(); }
+          var type = mime.indexOf("mp4") > -1 ? "video/mp4" : "video/webm";
+          var ext = type === "video/mp4" ? "mp4" : "webm";
+          var blob = new Blob(chunks, { type: type });
+          var url = URL.createObjectURL(blob);
+          var wrap = $("videoWrap");
+          if (wrap){
+            var old = wrap.querySelector("video"); if (old) old.remove();
+            var vid = document.createElement("video");
+            vid.controls = true; vid.setAttribute("playsinline",""); vid.src = url;
+            wrap.appendChild(vid);
+            var cv = wrap.querySelector("canvas"); if (cv) cv.style.display = "none";
+          }
+          slot.innerHTML = '<a class="btn btn-teal" href="' + url + '" download="' + slugify(plan.subject) + '-video.' + ext + '"><i data-lucide="download"></i> ভিডিও ডাউনলোড করো (' + ext.toUpperCase() + ')</a> <button class="btn btn-ghost btn-sm" data-act="make-video" type="button">আবার বানাও</button>';
+          if (window.lucide) lucide.createIcons();
+          fill.style.width = "100%";
+          status.textContent = "ভিডিও তৈরি হয়ে গেছে! উপরে প্রিভিউ দেখো, তারপর ডাউনলোড করে Facebook Reels / TikTok / YouTube-এ ছাড়ো। Facebook-এ ছাড়ার সময় চাইলে ট্রেন্ডিং সাউন্ড যোগ করে নিও।";
+          toast("ভিডিও তৈরি হয়ে গেছে");
+        };
+        function frame(ts){
+          if (!startTs) startTs = ts;
+          var elapsed = (ts - startTs) / 1000;
+          if (elapsed >= plan.seconds){
+            if (!stopped){ stopped = true; drawVideoFrame(ctx, W, H, plan, plan.scenes[plan.scenes.length - 1], plan.scenes[plan.scenes.length - 1].dur, plan.scenes[plan.scenes.length - 1].dur, animStyle, elapsed); setTimeout(function(){ try{ rec.stop(); }catch(e){} }, 250); }
+            return;
+          }
+          var sc = plan.scenes[plan.scenes.length - 1], localT = sc.dur;
+          for (var i = 0; i < plan.scenes.length; i++){
+            if (elapsed >= plan.scenes[i].start && elapsed < plan.scenes[i].end){ sc = plan.scenes[i]; localT = elapsed - sc.start; break; }
+          }
+          drawVideoFrame(ctx, W, H, plan, sc, localT, sc.dur, animStyle, elapsed);
+          fill.style.width = Math.round((elapsed / plan.seconds) * 100) + "%";
+          status.textContent = "ভিডিও তৈরি হচ্ছে… " + Math.round(elapsed) + " / " + plan.seconds + " সেকেন্ড — সিন " + sc.n + " চলছে";
+          rafId = requestAnimationFrame(frame);
+        }
+        /* paint first frame, then record */
+        drawVideoFrame(ctx, W, H, plan, plan.scenes[0], 0.01, plan.scenes[0].dur, animStyle, 0);
+        rec.start(400);
+        rafId = requestAnimationFrame(frame);
+      }
+
+      /* ---------- Render ---------- */
+      function icon(name){ return '<i data-lucide="' + name + '"></i>'; }
+      function render(plan){
+        state.plan = plan;
+        var vertical = plan.platform === "reels";
+        var h = "";
+        h += '<section class="card panel"><div class="panel-head"><div><h2>' + icon("layout-list") + ' তোমার প্রোডাকশন প্যাক</h2>' +
+             '<p class="sub">' + escapeHtml(plan.subject) + '</p></div></div>' +
+             '<div class="meta-row">' +
+             '<span class="meta-chip">' + icon("shapes") + escapeHtml(TYPE_LABEL[plan.type]) + '</span>' +
+             '<span class="meta-chip">' + icon("monitor-play") + escapeHtml(PLATFORM_LABEL[plan.platform]) + '</span>' +
+             '<span class="meta-chip">' + icon("timer") + plan.seconds + ' সেকেন্ড</span>' +
+             '<span class="meta-chip">' + icon("layers") + plan.scenes.length + 'টা সিন</span>' +
+             '<span class="meta-chip">' + icon("whole-word") + 'স্ক্রিপ্টে ~' + plan.words + ' শব্দ</span></div>' +
+             '<div class="btn-row">' +
+             '<button class="btn btn-primary btn-sm" style="width:auto;margin-top:0" data-act="copy-plan">' + icon("clipboard-copy") + ' পুরো প্ল্যান কপি করো</button>' +
+             '<button class="btn btn-ghost btn-sm" data-act="dl-txt">' + icon("file-down") + ' .txt ডাউনলোড</button>' +
+             '<button class="btn btn-ghost btn-sm" data-act="dl-srt">' + icon("captions") + ' ক্যাপশন .srt</button></div></section>';
+
+        h += '<section class="card panel video-studio"><h2>' + icon("video") + ' এখনই ভিডিও বানাও — এই পেজ থেকেই</h2>' +
+             '<p class="hint">নিচের বোতাম চাপলেই তোমার প্ল্যানের সিনগুলো অ্যানিমেশন, বড় লেখা আর ক্যাপশনসহ একটা আসল ভিডিও ফাইলে পরিণত হবে। ভিডিওটা তৈরি হতে প্ল্যানের দৈর্ঘ্যের সমান সময় লাগবে (যেমন ৩০ সেকেন্ডের ভিডিও = প্রায় ৩০ সেকেন্ড অপেক্ষা)। তৈরি শেষে এইখানেই প্রিভিউ ও ডাউনলোড বোতাম আসবে। ভিডিওতে কণ্ঠ থাকবে না — “স্ক্রিপ্ট শোনো” দিয়ে ভয়েস শুনে নিজে রেকর্ড করতে পারো, বা Facebook-এ ট্রেন্ডিং সাউন্ড যোগ করতে পারো।</p>' +
+             '<div class="grid2"><div><label class="f" for="musicSel">ব্যাকগ্রাউন্ড মিউজিক</label><select id="musicSel"><option value="none">মিউজিক ছাড়া</option><option value="light" selected>হালকা মিউজিক (অ্যাপ নিজে বাজাবে)</option><option value="upbeat">প্রাণবন্ত মিউজিক</option></select></div>' +
+             '<div><label class="f" for="animSel">অ্যানিমেশন স্টাইল</label><select id="animSel"><option value="bounce" selected>লাফানো চরিত্র + জুম (মজার ভিডিওর জন্য সেরা)</option><option value="zoom">ধীর জুম + ফেড</option><option value="slide">স্লাইড + পপ লেখা</option></select></div></div>' +
+             '<div class="video-preview-wrap' + (vertical ? " vertical" : "") + '" id="videoWrap"><canvas id="videoCanvas" width="' + (vertical ? 720 : 1280) + '" height="' + (vertical ? 1280 : 720) + '"></canvas></div>' +
+             '<div class="progress-track" id="videoProgress"><div class="progress-fill" id="videoProgressFill"></div></div>' +
+             '<p class="video-status" id="videoStatus">ভিডিও এখনো বানানো হয়নি — নিচের লাল বোতামটা চাপো।</p>' +
+             '<div class="btn-row"><button class="btn btn-primary" style="width:auto;margin-top:0" data-act="make-video">' + icon("clapperboard") + ' ভিডিও তৈরি করো</button>' +
+             '<span id="videoDlSlot"></span></div></section>';
+
+        h += '<section class="card panel"><h2>' + icon("type") + ' শিরোনামের বিকল্প</h2>' +
+             '<p class="hint">যেকোনো একটা বেছে নাও — পাশের বোতামে কপি করা যায়।</p>';
+        plan.titles.forEach(function(t, i){
+          h += '<div class="title-opt"><span class="n">' + (i + 1) + '</span><span>' + escapeHtml(t) + '</span>' +
+               '<button class="icon-btn" data-act="copy-title" data-i="' + i + '" aria-label="শিরোনাম কপি করো">' + icon("copy") + '</button></div>';
+        });
+        h += '<div class="hook-box"><span class="lbl">' + icon("zap") + ' হুক — প্রথম ৩ সেকেন্ডে এটাই বলবে</span><p>' + escapeHtml(plan.hook) + '</p></div></section>';
+
+        h += '<section class="card panel"><h2>' + icon("clapperboard") + ' স্টোরিবোর্ড — সিন অনুযায়ী</h2>' +
+             '<p class="hint">প্রতিটা সিনের জন্য কী দেখাবে, স্ক্রিনে কী লেখা থাকবে, আর ভয়েসে কী বলবে — সব দেওয়া আছে। সিনের ছবি ডাউনলোড করে সরাসরি এডিটরে বসাতে পারো।</p>';
+        plan.scenes.forEach(function(s){
+          var pal = PALETTE[(s.n - 1) % PALETTE.length];
+          h += '<article class="scene"><div class="scene-thumb' + (vertical ? " vertical" : "") + '" style="background:linear-gradient(120deg,' + pal[0] + ',' + pal[1] + ')">' +
+               '<span class="time">' + fmtTime(s.start) + ' – ' + fmtTime(s.end) + '</span>' +
+               '<span class="big-n">' + s.n + '</span><span class="play">' + icon("play") + '</span>' +
+               '<span class="ontext">' + escapeHtml(s.text) + '</span></div>' +
+               '<div class="scene-body">' +
+               '<div class="row"><span class="k">দৃশ্য</span><span class="v">' + escapeHtml(s.visual) + '</span></div>' +
+               '<div class="row"><span class="k">স্ক্রিনের লেখা</span><span class="v"><b>' + escapeHtml(s.text) + '</b></span></div>' +
+               '<div class="row"><span class="k">ভয়েসওভার</span><span class="v voice">' + escapeHtml(s.voice) + '</span></div></div>' +
+               '<div class="scene-foot"><button class="btn btn-ghost btn-sm" data-act="dl-scene" data-i="' + (s.n - 1) + '">' + icon("image-down") + ' সিনের ছবি (.png)</button>' +
+               '<button class="btn btn-ghost btn-sm" data-act="copy-voice" data-i="' + (s.n - 1) + '">' + icon("copy") + ' ভয়েস লাইন কপি</button></div></article>';
+        });
+        h += '</section>';
+
+        h += '<section class="card panel"><h2>' + icon("mic") + ' ভয়েসওভার স্ক্রিপ্ট</h2>' +
+             '<p class="hint">একটানা পড়ার জন্য পুরো স্ক্রিপ্ট — “শোনো” চাপলে পেজ নিজেই পড়ে শোনাবে।</p>' +
+             '<div class="script-box">' + escapeHtml(plan.script) + '</div>' +
+             '<div class="btn-row"><button class="btn btn-teal btn-sm" data-act="speak">' + icon("volume-2") + ' <span>স্ক্রিপ্ট শোনো</span></button>' +
+             '<button class="btn btn-ghost btn-sm" data-act="copy-script">' + icon("copy") + ' স্ক্রিপ্ট কপি করো</button>' +
+             '<button class="btn btn-ghost btn-sm" data-act="dl-srt">' + icon("captions") + ' ক্যাপশন .srt ডাউনলোড</button></div></section>';
+
+        h += '<section class="card panel"><h2>' + icon("image") + ' থাম্বনেইল আইডিয়া</h2>';
+        plan.thumbs.forEach(function(t){
+          var pal = PALETTE[t.c % PALETTE.length];
+          h += '<div class="thumb-idea"><span class="swatch" style="background:linear-gradient(120deg,' + pal[0] + ',' + pal[1] + ')"></span>' +
+               '<p><b>' + escapeHtml(t.t) + '</b><span>' + escapeHtml(t.d) + '</span></p></div>';
+        });
+        h += '<h2 style="margin-top:22px">' + icon("hash") + ' হ্যাশট্যাগ</h2><div class="tags">' +
+             plan.tags.map(function(t){ return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join("") + '</div>' +
+             '<div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="copy-tags">' + icon("copy") + ' হ্যাশট্যাগ কপি করো</button></div></section>';
+
+        h += '<section class="card panel"><h2>' + icon("list-checks") + ' বানানোর চেকলিস্ট</h2><ul class="check-list">' +
+             plan.checklist.map(function(c){ return '<li><span class="box">' + icon("check") + '</span><span>' + escapeHtml(c) + '</span></li>'; }).join("") +
+             '</ul></section>';
+
+        els.result.innerHTML = h;
+        els.result.classList.add("show");
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderProjects(){
+        if (!state.projects.length){ els.projectsPanel.style.display = "none"; return; }
+        els.projectsPanel.style.display = "block";
+        els.projectList.innerHTML = state.projects.map(function(p, i){
+          return '<button class="proj-item" data-act="open-project" data-i="' + i + '">' + icon("film") +
+                 '<b>' + escapeHtml(p.subject) + '</b><small>' + p.seconds + 's • ' + escapeHtml(PLATFORM_LABEL[p.platform]) + '</small></button>';
+        }).join("");
+        if (window.lucide) lucide.createIcons();
+      }
+
+      /* ---------- Actions ---------- */
+      function currentOptions(){
+        return {
+          topic: els.topic.value.trim(), type: els.vtype.value, platform: els.platform.value,
+          seconds: parseInt(els.length.value, 10), lang: els.language.value,
+          tone: els.tone.value, extra: els.extra.value.trim()
+        };
+      }
+      function generate(){
+        var o = currentOptions();
+        if (!o.topic){ els.err.classList.add("show"); els.topic.focus(); return; }
+        els.err.classList.remove("show");
+        els.empty.style.display = "none";
+        els.result.classList.remove("show");
+        els.gen.classList.add("show");
+        setTimeout(function(){
+          var plan = buildPlan(o);
+          els.gen.classList.remove("show");
+          render(plan);
+          state.projects.unshift(plan);
+          if (state.projects.length > 8) state.projects.pop();
+          renderProjects();
+          els.result.scrollIntoView({ behavior:"smooth", block:"start" });
+          toast("প্ল্যান তৈরি হয়ে গেছে");
+        }, 650);
+      }
+
+      $("presetRow").addEventListener("click", function(ev){
+        var chip = ev.target.closest("[data-preset]");
+        if (!chip) return;
+        var p = PRESETS[chip.getAttribute("data-preset")];
+        if (!p) return;
+        document.querySelectorAll(".preset-chip").forEach(function(c){ c.classList.remove("active"); });
+        chip.classList.add("active");
+        els.topic.value = p.topic; els.vtype.value = p.type; els.platform.value = p.platform;
+        els.length.value = p.length; els.language.value = p.lang; els.tone.value = p.tone; els.extra.value = p.extra;
+        els.err.classList.remove("show");
+        toast("আইডিয়া বসানো হয়েছে — এবার প্ল্যান বানাও, তারপর ভিডিও বানাও");
+        els.topic.focus();
+      });
+      $("generateBtn").addEventListener("click", generate);
+      $("exampleBtn").addEventListener("click", function(){
+        els.topic.value = "Promo video for my Fiverr Excel and Google Sheets service — I clean messy Excel sheets, convert PDF to Excel, organise sales data and do CRM data entry. Double-checked, clear formatting, delivery on deadline.";
+        els.vtype.value = "promo"; els.platform.value = "youtube"; els.length.value = "30";
+        els.language.value = "en"; els.tone.value = "professional";
+        els.extra.value = "End with: message me before you order, and check my Portfolio samples.";
+        els.err.classList.remove("show");
+        toast("উদাহরণ বসানো হয়েছে — এবার প্ল্যান বানাও");
+      });
+      $("clearBtn").addEventListener("click", function(){
+        els.topic.value = ""; els.extra.value = ""; els.err.classList.remove("show"); els.topic.focus();
+      });
+
+      els.result.addEventListener("click", function(ev){
+        var btn = ev.target.closest("[data-act]");
+        if (!btn || !state.plan) return;
+        var act = btn.getAttribute("data-act"), i = parseInt(btn.getAttribute("data-i") || "0", 10);
+        var plan = state.plan;
+        if (act === "make-video") makeVideo(plan);
+        else if (act === "copy-plan") copyText(planAsText(plan), "পুরো প্ল্যান কপি হয়েছে");
+        else if (act === "dl-txt") { download(slugify(plan.subject) + "-plan.txt", new Blob([planAsText(plan)], { type:"text/plain;charset=utf-8" })); toast("প্ল্যান .txt ডাউনলোড হচ্ছে"); }
+        else if (act === "dl-srt") { download(slugify(plan.subject) + "-captions.srt", new Blob([buildSRT(plan)], { type:"text/plain;charset=utf-8" })); toast("ক্যাপশন .srt ডাউনলোড হচ্ছে"); }
+        else if (act === "copy-title") copyText(plan.titles[i], "শিরোনাম কপি হয়েছে");
+        else if (act === "copy-voice") copyText(plan.scenes[i].voice, "ভয়েস লাইন কপি হয়েছে");
+        else if (act === "dl-scene") drawSceneImage(plan, plan.scenes[i]);
+        else if (act === "copy-script") copyText(plan.script, "স্ক্রিপ্ট কপি হয়েছে");
+        else if (act === "copy-tags") copyText(plan.tags.join(" "), "হ্যাশট্যাগ কপি হয়েছে");
+        else if (act === "speak"){
+          if (!("speechSynthesis" in window)){ toast("এই ব্রাউজারে ভয়েস শোনানো যায় না"); return; }
+          if (state.speaking){ speechSynthesis.cancel(); state.speaking = false; btn.querySelector("span").textContent = "স্ক্রিপ্ট শোনো"; return; }
+          var u = new SpeechSynthesisUtterance(plan.script);
+          u.lang = plan.lang === "en" ? "en-US" : "bn-BD";
+          u.rate = 0.98;
+          u.onend = u.onerror = function(){ state.speaking = false; var s = btn.querySelector("span"); if (s) s.textContent = "স্ক্রিপ্ট শোনো"; };
+          speechSynthesis.cancel(); speechSynthesis.speak(u);
+          state.speaking = true; btn.querySelector("span").textContent = "থামাও";
+        }
+      });
+      els.projectList.addEventListener("click", function(ev){
+        var btn = ev.target.closest("[data-act='open-project']");
+        if (!btn) return;
+        var p = state.projects[parseInt(btn.getAttribute("data-i"), 10)];
+        if (p){ render(p); els.result.scrollIntoView({ behavior:"smooth", block:"start" }); }
+      });
+
+      /* ---------- Full source code: view / copy / download ---------- */
+      function fullSource(){
+        return "<!doctype html>\n" + document.documentElement.outerHTML;
+      }
+      $("dlCodeBtn").addEventListener("click", function(){
+        download("video-maker-ai.html", new Blob([fullSource()], { type:"text/html;charset=utf-8" }));
+        toast("HTML ফাইল ডাউনলোড হচ্ছে — যেকোনো ব্রাউজারে খুললেই চলবে");
+      });
+      $("copyCodeBtn").addEventListener("click", function(){
+        copyText(fullSource(), "পুরো কোড কপি হয়েছে");
+      });
+      $("viewCodeBtn").addEventListener("click", function(){
+        var box = $("codeBox");
+        if (box.classList.contains("show")){ box.classList.remove("show"); this.innerHTML = '<i data-lucide="eye"></i> কোড দেখো'; }
+        else { box.textContent = fullSource(); box.classList.add("show"); this.innerHTML = '<i data-lucide="eye-off"></i> কোড লুকাও'; }
+        if (window.lucide) lucide.createIcons();
+      });
+
+      if (window.lucide) lucide.createIcons();
+    })();
+    </script>
+  </body>
+</html>
